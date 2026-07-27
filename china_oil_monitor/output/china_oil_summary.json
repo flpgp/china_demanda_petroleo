@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-07-27T04:58:58",
+  "latest_period": "2026-06",
+  "imports_kbd": 7151.64,
+  "production_kbd": 4427.32,
+  "refinery_intake_kbd": 12519.64,
+  "exports_kbd": 0.0,
+  "implied_stock_change_kbd": -940.68,
+  "estimated_stock_mmbbl": 1371.78,
+  "central_floor_mmbbl": 1000.0,
+  "months_to_central_floor_current_run_rate": 12.98,
+  "imports_pct_of_baseline": 61.9,
+  "warning": "O estoque é estimado. O balanço implícito inclui diferença estatística, instalações não cobertas e conversões de massa para volume.",
+  "forecast_horizon_months": 12,
+  "forecast_stock_p50_end_mmbbl": 1121.19,
+  "forecast_stock_p5_end_mmbbl": 400.87,
+  "forecast_stock_p95_end_mmbbl": 1634.61,
+  "forecast_prob_below_floor_end_pct": 25.0,
+  "forecast_warning": "As bandas são intervalos condicionais gerados por Monte Carlo com base nos cenários, pesos e choques do config.yaml; não são intervalos econométricos estritos."
+}

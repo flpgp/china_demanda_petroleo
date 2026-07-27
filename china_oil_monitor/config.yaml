@@ -1,0 +1,99 @@
+project:
+  name: "China Oil Stock Monitor"
+  timezone: "Asia/Shanghai"
+  language: "pt-BR"
+
+http:
+  timeout_seconds: 40
+  retries: 3
+  user_agent: "ChinaOilMonitor/1.0 (economic research; contact: local-user)"
+  cache_days: 7
+
+sources:
+  jodi:
+    enabled: true
+    country_code: "CN"
+    energy_product: "CRUDEOIL"
+    unit: "KBD"
+    years_back: 2
+    # O ano corrente usa normalmente primaryyearAAAA.csv; anos encerrados usam AAAA.csv.
+    annual_primary_url: "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/primaryyear{year}.csv"
+    annual_archive_url: "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/{year}.csv"
+  nbs:
+    enabled: true
+    index_url: "https://www.stats.gov.cn/english/PressRelease/"
+    barrel_per_metric_ton: 7.33
+  gacc:
+    enabled: true
+    index_url: "https://english.customs.gov.cn/Statistics/Statistics?ColumnId=1"
+    barrel_per_metric_ton: 7.33
+  fred:
+    enabled: true
+    csv_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
+
+model:
+  initial_stock_period: "2025-12"
+  initial_stock_mmbbl: 1400.0
+  # O estoque total é uma estimativa. Use pisos alternativos para evitar tratar todos os barris como utilizáveis.
+  strategic_floors_mmbbl: [900.0, 1000.0, 1100.0]
+  central_floor_mmbbl: 1000.0
+  baseline_imports_kbd: 11550.0
+  other_uses_and_statistical_difference_kbd: 0.0
+  days_per_month_scenario: 30.4375
+  scenario_imports_kbd: [0.0, 7000.0]
+  scenario_refinery_intake_kbd: [12500.0, 13500.0, 15000.0]
+  # false: preserva a estimativa inicial e acumula o balanço implícito; true: permite ajustar por uma coluna externa de estoque.
+  prefer_external_stock_change: false
+
+forecast:
+  enabled: true
+  horizon_months: 12
+  simulations: 5000
+  random_seed: 42
+  percentiles: [5, 25, 50, 75, 95]
+  # As probabilidades são normalizadas automaticamente se não somarem exatamente 1.
+  scenarios:
+    benigno:
+      probability: 0.25
+      months_to_target: 6
+      target_imports_kbd: 9500.0
+      target_refinery_intake_kbd: 12800.0
+      target_production_kbd: 4427.0
+      target_exports_kbd: 100.0
+      description: "Importações se recuperam e o refino permanece relativamente contido."
+    base:
+      probability: 0.50
+      months_to_target: 6
+      target_imports_kbd: 8500.0
+      target_refinery_intake_kbd: 13500.0
+      target_production_kbd: 4427.0
+      target_exports_kbd: 50.0
+      description: "Recuperação parcial das compras e do processamento."
+    estresse:
+      probability: 0.25
+      months_to_target: 4
+      target_imports_kbd: 7800.0
+      target_refinery_intake_kbd: 15000.0
+      target_production_kbd: 4427.0
+      target_exports_kbd: 25.0
+      description: "Importações permanecem baixas enquanto o refino normaliza rapidamente."
+  monthly_shocks_kbd:
+    imports: 300.0
+    refinery_intake: 250.0
+    production: 80.0
+    exports: 15.0
+    other_uses_statdiff: 0.0
+
+merge_priority:
+  # A prioridade é aplicada por variável e mês. Manual é sempre a primeira opção.
+  order: ["manual", "gacc_nbs", "jodi"]
+
+outputs:
+  directory: "output"
+  excel_filename: "china_oil_stock_monitor.xlsx"
+  history_csv: "china_oil_history.csv"
+  scenarios_csv: "china_oil_scenarios.csv"
+  summary_json: "china_oil_summary.json"
+  forecast_csv: "china_oil_forecast_intervals.csv"
+  forecast_hypotheses_csv: "china_oil_forecast_hypotheses.csv"
+  charts: true
